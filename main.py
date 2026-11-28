@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import sys
+import time
 
 from error import HAD_ERROR, HAD_RUNTIME_ERROR
 from interpreter import Interpreter
@@ -59,7 +60,11 @@ def main() -> None:
     elif len(sys.argv) == 2:
         run_file(sys.argv[1])
     else:
-        run_prompt()
+        try:
+            run_prompt()
+        except KeyboardInterrupt:
+            print("\nGoodbye! ^_^")
+            time.sleep(0.4)
 
 
 if __name__ == "__main__":
