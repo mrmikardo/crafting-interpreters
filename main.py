@@ -62,7 +62,7 @@ def main() -> None:
     else:
         try:
             run_prompt()
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, EOFError):
             print("\nGoodbye! ^_^")
             time.sleep(0.4)
 
