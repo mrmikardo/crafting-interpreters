@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from error import token_error
-from expressions import Binary, Expr, Grouping, Literal, Unary, Variable
+from expressions import Assignment, Binary, Expr, Grouping, Literal, Unary, Variable
 from statement import Expression, Print, Var
 from tokens import Token, TokenType
 
@@ -85,8 +85,22 @@ class Parser:
                     return
             self._advance()
 
+    def assignment(self) -> Expr:
+        expr = self.equality()
+        if self._match([TokenType.EQUAL]):
+            equals = self._previous()
+            value = self.assignment()
+
+            if isinstance(expr, Variable):
+                name = expr.name
+                return Assignment(name, value)
+
+            self._error(equals, "Invalid assignment target.")
+
+        return expr
+
     def expression(self) -> Expr:
-        return self.equality()
+        return self.assignment()
 
     def equality(self) -> Expr:
         expr = self.comparison()

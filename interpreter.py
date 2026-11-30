@@ -6,7 +6,7 @@ from statement import Expression, Print
 from tokens import Token, TokenType
 
 if TYPE_CHECKING:
-    from expressions import Binary, Expr, Grouping, Literal, Unary, Variable
+    from expressions import Assignment, Binary, Expr, Grouping, Literal, Unary, Variable
     from statement import Stmt, Var
 
 
@@ -23,6 +23,12 @@ class Environment:
 
     def __init__(self) -> None:
         self.values = {}
+
+    def assign(self, name: Token, value: object) -> None:
+        if name.lexeme in self.values:
+            self.values[name.lexeme] = value
+            return
+        raise RuntimeError(name, f"{name} is undefined.")
 
     def define(self, name: str, value: object) -> None:
         self.values[name] = value
@@ -180,3 +186,8 @@ class Interpreter(Visitor[object]):
             value = self._evaluate(stmt.initializer)
 
         self._environment.define(stmt.name.lexeme, value)
+
+    def visit_assignment_expr(self, expr: "Assignment") -> object:
+        value = self._evaluate(expr.value)
+        self._environment.assign(expr.name, value)
+        return value

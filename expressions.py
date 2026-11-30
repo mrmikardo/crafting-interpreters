@@ -16,6 +16,9 @@ class Visitor[R](ABC):
     """
 
     @abstractmethod
+    def visit_assignment_expr(self, expr: "Assignment") -> R: ...
+
+    @abstractmethod
     def visit_binary_expr(self, expr: "Binary") -> R: ...
 
     @abstractmethod
@@ -50,6 +53,15 @@ class Expr(ABC):
 
 
 # Concrete expressions
+
+
+@dataclass
+class Assignment(Expr):
+    name: Token
+    value: Expr
+
+    def accept[R](self, visitor: Visitor[R]) -> R:
+        return visitor.visit_assignment_expr(self)
 
 
 @dataclass
