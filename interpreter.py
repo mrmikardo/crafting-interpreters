@@ -19,15 +19,23 @@ class RuntimeError(Exception):
 
 
 class Environment:
+    parent: "Environment | None"
     values: dict
 
-    def __init__(self) -> None:
+    def __init__(self, parent: "Environment | None" = None) -> None:
+        self.parent = parent
         self.values = {}
 
     def assign(self, name: Token, value: object) -> None:
         if name.lexeme in self.values:
             self.values[name.lexeme] = value
             return
+
+        # If name isn't in this environment, it might be in one of the
+        # parent environments.
+        if self.parent is not None:
+            return self.parent.assign(name, value)
+
         raise RuntimeError(name, f"{name} is undefined.")
 
     def define(self, name: str, value: object) -> None:
@@ -36,6 +44,12 @@ class Environment:
     def get(self, name: Token) -> object:
         if name.lexeme in self.values:
             return self.values[name.lexeme]
+
+        # If name isn't in this environment, it might be in one of the
+        # parent environments.
+        if self.parent is not None:
+            return self.parent.get(name)
+
         raise RuntimeError(name, f"Undefined variable '{name.lexeme}'.")
 
 
