@@ -7,7 +7,7 @@ from tokens import Token, TokenType
 
 if TYPE_CHECKING:
     from expressions import Assignment, Binary, Expr, Grouping, Literal, Unary, Variable
-    from statement import Stmt, Var
+    from statement import Block, Stmt, Var
 
 
 class RuntimeError(Exception):
@@ -205,3 +205,18 @@ class Interpreter(Visitor[object]):
         value = self._evaluate(expr.value)
         self._environment.assign(expr.name, value)
         return value
+
+    def _execute_block(
+        self, statements: list["Stmt"], environment: Environment
+    ) -> None:
+        prev = self._environment
+
+        try:
+            self._environment = environment
+            for statement in statements:
+                self._execute(statement)
+        finally:
+            self._environment = prev
+
+    def visit_block_stmt(self, stmt: "Block") -> None:
+        return self._execute_block(stmt.statements, Environment(self._environment))

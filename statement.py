@@ -41,3 +41,12 @@ class Var(Stmt):
 
     def accept[R](self, visitor: Visitor[R]) -> R:
         return visitor.visit_var_stmt(self)
+
+
+@dataclass
+class Block(Stmt):
+    # A Block contains a list of 0 or more statements.
+    statements: list[Stmt]
+
+    def accept[R](self, visitor: Visitor[R]) -> R:
+        return visitor.visit_block_stmt(self)
