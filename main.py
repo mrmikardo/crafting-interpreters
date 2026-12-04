@@ -24,7 +24,9 @@ def run(source: str, interpreter: Interpreter) -> None:
     if HAD_ERROR:
         return
 
-    interpreter.interpret(expression)
+    result = interpreter.interpret(expression)
+    if result is not None:
+        print(result)
 
 
 def run_file(path: str) -> None:

@@ -104,18 +104,22 @@ class Interpreter(Visitor[object]):
             return bool(obj)
         return True
 
-    def _execute(self, statement: "Stmt") -> None:
-        statement.accept(self)
+    def _execute(self, statement: "Stmt") -> object:
+        return statement.accept(self)
 
-    def interpret(self, statements: list["Stmt"]) -> None:
+    def interpret(self, statements: list["Stmt"]) -> object:
         """
         Entrypoint for the Interpreter class.
         """
+        res = None
+
         try:
             for statement in statements:
-                self._execute(statement)
+                res = self._execute(statement)
         except RuntimeError as e:
             error(0, str(e))
+
+        return res
 
     # Visitor methods
 
@@ -186,8 +190,8 @@ class Interpreter(Visitor[object]):
 
     # Statements
 
-    def visit_expression_stmt(self, stmt: Expression) -> None:
-        self._evaluate(stmt.expr)
+    def visit_expression_stmt(self, stmt: Expression) -> object:
+        return self._evaluate(stmt.expr)
 
     def visit_print_stmt(self, stmt: Print) -> None:
         value = self._evaluate(stmt.expr)
