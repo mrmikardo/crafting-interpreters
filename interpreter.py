@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING, cast
 
 from error import error
-from expressions import Visitor
+from expressions import Logical, Visitor
 from statement import Expression, Print
 from tokens import Token, TokenType
 
@@ -130,6 +130,23 @@ class Interpreter(Visitor[object]):
         return res
 
     # Visitor methods
+
+    def visit_logical_expr(self, expr: "Logical") -> object:
+        left = self._evaluate(expr.left)
+
+        # If it's a logical OR, then it's sufficient to evaluate the
+        # left hand side and return it if it's truthy. If it's a logical
+        # AND and left is False, then we don't need to do any further
+        # evaluation - the expression is categorically false.
+        if expr.operator.type == TokenType.OR:
+            if bool(left):
+                return left
+        elif not bool(left):
+            return left
+
+        # A logical AND whose left hand side is truthy: evaluate the
+        # right hand side.
+        return self._evaluate(expr.right)
 
     def visit_literal_expr(self, expr: "Literal") -> object:
         return expr.value

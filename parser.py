@@ -2,7 +2,16 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from error import token_error
-from expressions import Assignment, Binary, Expr, Grouping, Literal, Unary, Variable
+from expressions import (
+    Assignment,
+    Binary,
+    Expr,
+    Grouping,
+    Literal,
+    Logical,
+    Unary,
+    Variable,
+)
 from statement import Block, Expression, If, Print, Var
 from tokens import Token, TokenType
 
@@ -86,7 +95,7 @@ class Parser:
             self._advance()
 
     def assignment(self) -> Expr:
-        expr = self.equality()
+        expr = self.logic_or()
         if self._match([TokenType.EQUAL]):
             equals = self._previous()
             value = self.assignment()
@@ -101,6 +110,26 @@ class Parser:
 
     def expression(self) -> Expr:
         return self.assignment()
+
+    def logic_or(self) -> Expr:
+        expr = self.logic_and()
+
+        while self._match([TokenType.OR]):
+            operator = self._previous()
+            right = self.logic_and()
+            expr = Logical(expr, operator, right)
+
+        return expr
+
+    def logic_and(self) -> Expr:
+        expr = self.equality()
+
+        while self._match([TokenType.AND]):
+            operator = self._previous()
+            right = self.equality()
+            expr = Logical(expr, operator, right)
+
+        return expr
 
     def equality(self) -> Expr:
         expr = self.comparison()
