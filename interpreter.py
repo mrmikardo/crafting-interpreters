@@ -15,7 +15,7 @@ if TYPE_CHECKING:
         Unary,
         Variable,
     )
-    from statement import Block, If, Stmt, Var
+    from statement import Block, If, Stmt, Var, While
 
 
 class RuntimeError(Exception):
@@ -235,6 +235,10 @@ class Interpreter(Visitor[object]):
             value = self._evaluate(stmt.initializer)
 
         self._environment.define(stmt.name.lexeme, value)
+
+    def visit_while_stmt(self, stmt: "While") -> None:
+        while bool(self._evaluate(stmt.condition)):
+            self._execute(stmt.body)
 
     def visit_assignment_expr(self, expr: "Assignment") -> object:
         value = self._evaluate(expr.value)

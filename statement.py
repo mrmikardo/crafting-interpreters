@@ -44,6 +44,15 @@ class Print(Stmt):
 
 
 @dataclass
+class While(Stmt):
+    condition: Expr
+    body: Stmt
+
+    def accept[R](self, visitor: Visitor[R]) -> R:
+        return visitor.visit_while_stmt(self)
+
+
+@dataclass
 class Var(Stmt):
     # A variable declaration doesn't have to be initialized in Lox.
     initializer: Expr | None

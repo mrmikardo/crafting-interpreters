@@ -12,7 +12,7 @@ from expressions import (
     Unary,
     Variable,
 )
-from statement import Block, Expression, If, Print, Var
+from statement import Block, Expression, If, Print, Var, While
 from tokens import Token, TokenType
 
 if TYPE_CHECKING:
@@ -243,6 +243,9 @@ class Parser:
         if self._match([TokenType.PRINT]):
             return self.print_statement()
 
+        if self._match([TokenType.WHILE]):
+            return self._while_statement()
+
         if self._match([TokenType.LEFT_BRACE]):
             return Block(self._block())
 
@@ -257,6 +260,14 @@ class Parser:
 
         self._consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.")
         return Var(name=name, initializer=initializer)
+
+    def _while_statement(self) -> "Stmt":
+        self._consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.")
+        condition = self.expression()
+        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after while condition.")
+
+        body = self.statement()
+        return While(condition, body)
 
     def declaration(self) -> "Stmt | None":
         try:

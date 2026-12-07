@@ -48,6 +48,9 @@ class Visitor[R](ABC):
     @abstractmethod
     def visit_var_stmt(self, stmt: "Stmt") -> R: ...
 
+    @abstractmethod
+    def visit_while_stmt(self, stmt: "Stmt") -> R: ...
+
 
 class Expr(ABC):
     """
