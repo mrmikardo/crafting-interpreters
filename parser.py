@@ -209,6 +209,49 @@ class Parser:
         self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
         return Expression(value)
 
+    def _for_statement(self) -> "Stmt":
+        self._consume(TokenType.LEFT_PAREN, "Expect '(' after 'for'.")
+
+        # Desugar a FOR statement so it can be represented to the
+        # interpreter as a WHILE statement.
+        # 1. Find the initializer.
+        initializer = None
+        if self._match([TokenType.SEMICOLON]):
+            # Initializer has been skipped e.g. "for (;;) { ... }"
+            initializer = None
+        elif self._match([TokenType.VAR]):
+            initializer = self._var_declaration()
+        else:
+            initializer = self.expression_statement()
+
+        # 2. Find the condition.
+        condition = None
+        if not self._check(TokenType.SEMICOLON):
+            condition = self.expression()
+        self._consume(TokenType.SEMICOLON, "Expect ';' after loop condition.")
+
+        # 3. Find the increment.
+        increment = None
+        if not self._check(TokenType.RIGHT_PAREN):
+            increment = self.expression()
+        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after for clauses.")
+
+        body = self.statement()
+
+        # Desugar, building up the body part-by-part as it appears in
+        # the user-entered FOR loop.
+        if increment is not None:
+            body = Block([body, Expression(increment)])
+
+        if condition is None:
+            condition = Literal(True)
+        body = While(condition, body)
+
+        if initializer is not None:
+            body = Block([initializer, body])
+
+        return body
+
     def if_statement(self) -> If:
         self._consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.")
         condition = self.expression()
@@ -237,6 +280,9 @@ class Parser:
         return statements
 
     def statement(self) -> "Stmt":
+        if self._match([TokenType.FOR]):
+            return self._for_statement()
+
         if self._match([TokenType.IF]):
             return self.if_statement()
 
