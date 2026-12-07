@@ -37,6 +37,9 @@ class Visitor[R](ABC):
     def visit_expression_stmt(self, stmt: "Stmt") -> R: ...
 
     @abstractmethod
+    def visit_if_stmt(self, stmt: "Stmt") -> R: ...
+
+    @abstractmethod
     def visit_print_stmt(self, stmt: "Stmt") -> R: ...
 
     @abstractmethod

@@ -26,6 +26,16 @@ class Expression(Stmt):
 
 
 @dataclass
+class If(Stmt):
+    condition: Expr
+    then_branch: Stmt
+    else_branch: Stmt | None = None
+
+    def accept[R](self, visitor: Visitor[R]) -> R:
+        return visitor.visit_if_stmt(self)
+
+
+@dataclass
 class Print(Stmt):
     expr: Expr
 

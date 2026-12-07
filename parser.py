@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from error import token_error
 from expressions import Assignment, Binary, Expr, Grouping, Literal, Unary, Variable
-from statement import Block, Expression, Print, Var
+from statement import Block, Expression, If, Print, Var
 from tokens import Token, TokenType
 
 if TYPE_CHECKING:
@@ -180,6 +180,19 @@ class Parser:
         self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
         return Expression(value)
 
+    def if_statement(self) -> If:
+        self._consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.")
+        condition = self.expression()
+        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after if condition.")
+
+        then_branch = self.statement()
+        else_branch = None
+
+        if self._match([TokenType.ELSE]):
+            else_branch = self.statement()
+
+        return If(condition, then_branch, else_branch)
+
     def print_statement(self) -> Print:
         value = self.expression()
         self._consume(TokenType.SEMICOLON, "Expect ';' after value.")
@@ -195,6 +208,9 @@ class Parser:
         return statements
 
     def statement(self) -> "Stmt":
+        if self._match([TokenType.IF]):
+            return self.if_statement()
+
         if self._match([TokenType.PRINT]):
             return self.print_statement()
 

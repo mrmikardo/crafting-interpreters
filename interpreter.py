@@ -6,8 +6,16 @@ from statement import Expression, Print
 from tokens import Token, TokenType
 
 if TYPE_CHECKING:
-    from expressions import Assignment, Binary, Expr, Grouping, Literal, Unary, Variable
-    from statement import Block, Stmt, Var
+    from expressions import (
+        Assignment,
+        Binary,
+        Expr,
+        Grouping,
+        Literal,
+        Unary,
+        Variable,
+    )
+    from statement import Block, If, Stmt, Var
 
 
 class RuntimeError(Exception):
@@ -192,6 +200,12 @@ class Interpreter(Visitor[object]):
 
     def visit_expression_stmt(self, stmt: Expression) -> object:
         return self._evaluate(stmt.expr)
+
+    def visit_if_stmt(self, stmt: "If") -> None:
+        if bool(self._evaluate(stmt.condition)):
+            self._execute(stmt.then_branch)
+        elif stmt.else_branch is not None:
+            self._execute(stmt.else_branch)
 
     def visit_print_stmt(self, stmt: Print) -> None:
         value = self._evaluate(stmt.expr)
