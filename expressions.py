@@ -89,7 +89,7 @@ class Binary(Expr):
 @dataclass
 class Call(Expr):
     callee: Expr
-    parent: Token
+    paren: Token
     arguments: list[Expr]
 
     def accept[R](self, visitor: Visitor[R]) -> R:

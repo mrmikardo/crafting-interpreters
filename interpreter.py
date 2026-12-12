@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from expressions import (
         Assignment,
         Binary,
+        Call,
         Expr,
         Grouping,
         Literal,
@@ -209,6 +210,38 @@ class Interpreter(Visitor[object]):
 
         # Unreachable
         return None
+
+    def visit_call_expr(self, expr: "Call") -> object:
+        callee = self._evaluate(expr.callee)
+
+        arguments = []
+        for arg in expr.arguments:
+            arguments.append(self._evaluate(arg))
+
+        class LoxCallable:
+            # TODO: this currently lets us call anything e.g. strings
+            # without any error handling. Fix this.
+
+            def __init__(self, callee: object, arguments: list[object]) -> None:
+                self.callee = callee
+                self.arguments = arguments
+
+            @property
+            def arity(self) -> int:
+                return len(self.arguments)
+
+            def call(self, interpreter: "Interpreter") -> object:
+                pass
+
+        func = LoxCallable(callee, arguments)
+
+        # Check arity is correct.
+        if len(arguments) != func.arity:
+            raise RuntimeError(
+                expr.paren, f"Expected {func.arity} but got {len(arguments)}."
+            )
+
+        return func.call(self)
 
     def visit_var_expr(self, expr: "Variable") -> object:
         return self._environment.get(expr.name)
