@@ -22,6 +22,9 @@ class Visitor[R](ABC):
     def visit_binary_expr(self, expr: "Binary") -> R: ...
 
     @abstractmethod
+    def visit_call_expr(self, expr: "Call") -> R: ...
+
+    @abstractmethod
     def visit_grouping_expr(self, expr: object) -> R: ...
 
     @abstractmethod
@@ -81,6 +84,16 @@ class Binary(Expr):
 
     def accept[R](self, visitor: Visitor[R]) -> R:
         return visitor.visit_binary_expr(self)
+
+
+@dataclass
+class Call(Expr):
+    callee: Expr
+    parent: Token
+    arguments: list[Expr]
+
+    def accept[R](self, visitor: Visitor[R]) -> R:
+        return visitor.visit_call_expr(self)
 
 
 @dataclass

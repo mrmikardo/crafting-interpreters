@@ -5,6 +5,7 @@ from error import token_error
 from expressions import (
     Assignment,
     Binary,
+    Call,
     Expr,
     Grouping,
     Literal,
@@ -177,7 +178,41 @@ class Parser:
             operator = self._previous()
             right = self.unary()
             return Unary(operator, right)
-        return self.primary()
+        return self.call()
+
+    def _finish_call(self, callee: Expr) -> Expr:
+        MAX_FUNC_ARGS = 255
+
+        arguments = []
+
+        if not self._check(TokenType.RIGHT_PAREN):
+            arguments.append(self.expression())
+
+            while self._match([TokenType.COMMA]):
+                if len(arguments) >= MAX_FUNC_ARGS:
+                    # Don't halt, just report: this isn't invalid
+                    # syntax in this version of the parser, but might
+                    # become so in later implementations.
+                    token_error(
+                        self._peek(), f"Can't have more than {MAX_FUNC_ARGS} arguments."
+                    )
+
+                arguments.append(self.expression())
+
+        paren = self._consume(TokenType.RIGHT_PAREN, "Expect ')' after arguments.")
+
+        return Call(callee, paren, arguments)
+
+    def call(self) -> Expr:
+        expr = self.primary()
+
+        while True:
+            if self._match([TokenType.LEFT_PAREN]):
+                expr = self._finish_call(expr)
+            else:
+                break
+
+        return expr
 
     def primary(self) -> Expr:
         if self._match([TokenType.FALSE]):
