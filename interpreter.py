@@ -1,3 +1,4 @@
+import time
 from typing import TYPE_CHECKING, cast
 
 from error import error
@@ -25,6 +26,27 @@ class RuntimeError(Exception):
     def __init__(self, token: Token, message: str) -> None:
         super().__init__(message)
         self.token = token
+
+
+class LoxCallable:
+    # TODO: this currently lets us call anything e.g. strings
+    # without any error handling. Fix this.
+
+    callee: object | None
+    arguments: list[object]
+
+    def __init__(
+        self, callee: object | None = None, arguments: list[object] | None = None
+    ) -> None:
+        self.callee = callee
+        self.arguments = arguments or []
+
+    @property
+    def arity(self) -> int:
+        return len(self.arguments)
+
+    def call(self, interpreter: "Interpreter") -> object:
+        pass
 
 
 class Environment:
@@ -64,9 +86,16 @@ class Environment:
 
 class Interpreter(Visitor[object]):
     _environment: Environment
+    globals: Environment
 
     def __init__(self) -> None:
-        self._environment = Environment()
+        self.globals = Environment()
+        self._environment = self.globals
+
+        clock = LoxCallable()
+        clock.call = lambda interpreter: time.time.monotonic()
+
+        self.globals.define("clock", clock)
 
     def _assert_number_operand(self, operator: Token, operand: object) -> None:
         if isinstance(operand, int):
@@ -217,21 +246,6 @@ class Interpreter(Visitor[object]):
         arguments = []
         for arg in expr.arguments:
             arguments.append(self._evaluate(arg))
-
-        class LoxCallable:
-            # TODO: this currently lets us call anything e.g. strings
-            # without any error handling. Fix this.
-
-            def __init__(self, callee: object, arguments: list[object]) -> None:
-                self.callee = callee
-                self.arguments = arguments
-
-            @property
-            def arity(self) -> int:
-                return len(self.arguments)
-
-            def call(self, interpreter: "Interpreter") -> object:
-                pass
 
         func = LoxCallable(callee, arguments)
 
